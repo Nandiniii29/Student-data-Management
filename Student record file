@@ -1,0 +1,177 @@
+//BACKEND PROJECT STUDENT RECORD
+
+#include <iostream>
+#include <fstream>
+#include <string>
+
+using namespace std;
+
+struct Student {
+	int roll_no;
+	string name;
+	float marks;
+};
+
+void addStudent() {
+	Student s;
+	cout<<"Enter Roll No.: ";
+	cin>>s.roll_no;
+	cout<<"Enter Name: ";
+	cin.ignore();
+	getline(cin,s.name);
+	cout<<"Enter marks: ";
+	cin>>s.marks;
+
+
+ofstream out("students.txt",ios::app);
+out << s.roll_no << "," << s.name << "," << s.marks << endl;
+out.close();
+
+cout<<"STUDENT RECORD ADDED SUCCESSFULLY!\n";
+}
+void viewStudents() {
+	ifstream in("students.txt");
+	string line;
+	cout<<"\n===================STUDENT RECORDS==================\n";
+	while(getline(in,line)) {
+		cout<<line<<endl;
+	}
+	in.close();
+}
+void searchStudent() {
+	int roll;
+	cout<<"Enter Roll no. to search: ";
+	cin>>roll;
+
+	ifstream in("students.txt");
+	string line;
+	bool found=false;
+	while(getline(in,line))
+	{
+		size_t pos = line.find(",");
+		          int r = stoi(line.substr(0,pos));
+		if(r == roll) {
+			cout<<"Record Found: "<<line<<endl;
+			found=true;
+			break;
+		}
+	}
+	in.close();
+	if(!found)
+		cout<<"Student not found.\n";
+}
+void updateStudent() {
+	int roll;
+	cout<<"Enter Roll no. to update: ";
+	cin>>roll;
+	ifstream in("students.txt");
+	ofstream temp("temp.txt");
+
+	string line;
+	bool found=false;
+
+	while(getline(in,line)) {
+		size_t pos = line.find(",");
+		int r = stoi(line.substr(0,pos));
+
+		if(r==roll) {
+			Student s;
+			s.roll_no = roll;
+			cout<<"Enter new name: ";
+			cin.ignore();
+			getline(cin,s.name);
+			cout<<"Enter new marks: ";
+			cin>>s.marks;
+			temp<<s.roll_no<<","<<s.name<<","<<s.marks<<endl;
+
+			found=true;
+		}
+		else {
+			temp<<line<<endl;
+		}
+	}
+	in.close();
+	temp.close();
+
+	remove("students.txt");
+	rename("temp.txt","students.txt");
+
+	if (found)
+		cout<<"RECORD UPDATED SUCCESSFULLY!\n";
+	else
+		cout<<"Record not found.\n";
+}
+
+void deleteStudent() {
+	int roll;
+	cout<<"Enter Roll no. to delete: ";
+	cin>>roll;
+
+	ifstream in("students.txt");
+	ofstream temp("temp.txt");
+	string line;
+	bool found = false;
+
+	while(getline(in,line)) {
+		size_t pos = line.find(",");
+		int r = stoi(line.substr(0,pos));
+
+		if(r!=roll) {
+			temp<<line<<endl;
+		}
+		else {
+			found = true;
+		}
+	}
+	in.close();
+	temp.close();
+
+	remove("students.txt");
+	rename("temp.txt","students.txt");
+
+	if(found)
+		cout<<"RECORD DELETED SUCCESSFULLY!\n";
+	else
+		cout<<"Record not found.\n";
+}
+
+int main() {
+	int choice;
+	do {
+		cout<<"\n---------------------STUDENT RECORD SYSTEM----------------\n";
+		cout<<"1.Add Student\n";
+		cout<<"2.View All Students\n";
+		cout<<"3.Search Student\n";
+		cout<<"4.Update Student\n";
+		cout<<"5.Delete Student\n";
+		cout<<"6.Exit\n";
+		cout<<"Enter your choice: ";
+		cin>>choice;
+
+		switch(choice) {
+		case 1 :
+			addStudent();
+			break;
+		case 2 :
+			viewStudents();
+			break;
+		case 3 :
+			searchStudent();
+			break;
+		case 4 :
+			updateStudent();
+			break;
+		case 5 :
+			deleteStudent();
+			break;
+		case 6 :
+			cout<<"EXITING.......\n";
+			break;
+		default :
+			cout<<"Invalid choice!Please try again.\n";
+		}
+
+	} while(choice !=6);
+	return 0;
+
+}
